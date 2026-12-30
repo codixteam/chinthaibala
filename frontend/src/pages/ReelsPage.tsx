@@ -56,7 +56,7 @@ export function ReelsPage() {
         compact
         eyebrow="Reels & Vlogs"
         title="Creator portfolio"
-        subtitle="Verified YouTube vlogs, YouTube Shorts, and Instagram reels. Embeds load only after you click play ? zero autoplaying audio."
+        subtitle="Verified YouTube vlogs, YouTube Shorts, and Instagram reels. Embeds load only after you click play — zero autoplaying audio."
       >
         <a
           href={SOCIAL_LINKS.instagram}
