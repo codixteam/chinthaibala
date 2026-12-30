@@ -1,0 +1,27 @@
+# Dependencies & builds
+node_modules/
+dist/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.tsbuildinfo
+
+# Local environment files
+.env
+!.env.example
+
+# Local databases, uploads & test caches
+*.db
+*.sqlite
+*.sqlite3
+backend/storage/
+.pytest_cache/
+.pytest_tmp*/
+artifacts/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
