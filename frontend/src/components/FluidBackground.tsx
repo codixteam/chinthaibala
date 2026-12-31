@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp } from 'lucide-react'
+import { ArrowDown } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 export function FluidBackground() {
@@ -63,11 +63,7 @@ export function FluidBackground() {
         aria-label={atBottomHalf ? 'Scroll to top' : 'Scroll down'}
         title={atBottomHalf ? 'Back to top' : 'Scroll down'}
       >
-        {atBottomHalf ? (
-          <ArrowUp className="h-4.5 w-4.5 text-[#7C3AED]" aria-hidden="true" />
-        ) : (
-          <ArrowDown className="h-4.5 w-4.5 text-[#057A57]" aria-hidden="true" />
-        )}
+        <ArrowDown className={`size-5 motion-safe:transition-transform motion-safe:duration-200 ${atBottomHalf ? 'rotate-180 text-[#7C3AED]' : 'text-[#057A57]'}`} aria-hidden="true" />
       </button>
     </>
   )

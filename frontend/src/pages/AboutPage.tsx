@@ -21,7 +21,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ACCENT_MAP } from '../components/accentStyles'
 import { GlassCard, RevealBlock, SectionHeading, StatusPill } from '../components/GlassUI'
-import { CREATOR_PROFILE } from '../data/siteData'
+import { BRAND_LOGO_FULL_URL, CREATOR_PROFILE } from '../data/siteData'
 import { apiService } from '../services/api'
 import type { CreatorMilestone, CreatorProfile } from '../types'
 
@@ -141,137 +141,175 @@ function AnimatedCounter({
 }
 
 function MilestoneMedia({ milestone }: { milestone: CreatorMilestone }) {
-  const [imgFailed, setImgFailed] = useState(false)
-  const style = ACCENT_MAP[milestone.accent]
+  const [failed, setFailed] = useState(false)
+  const accent = ACCENT_MAP[milestone.accent]
+  const Icon = milestone.linkUrl?.includes('instagram') ? Instagram : Play
 
-  if (milestone.thumbnailUrl && !imgFailed) {
-    return (
-      <div className="relative aspect-video w-full overflow-hidden bg-[#10121C]">
-        <img
-          src={milestone.thumbnailUrl}
-          alt={`${milestone.title} thumbnail`}
-          loading="lazy"
-          decoding="async"
-          onError={() => setImgFailed(true)}
-          className="h-full w-full object-cover"
-        />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#10121C]/70 via-transparent to-transparent" />
-        <span aria-hidden="true" className={`absolute right-4 bottom-4 inline-flex h-11 w-11 items-center justify-center rounded-full shadow-lg ${style.iconBg}`}>
-          <Play className="ml-0.5 h-4.5 w-4.5" fill="currentColor" />
-        </span>
-      </div>
-    )
-  }
+  const artwork = milestone.thumbnailUrl && !failed ? (
+    <img
+      src={milestone.thumbnailUrl}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailed(true)}
+      className="absolute inset-0 h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
+    />
+  ) : (
+    <div className="absolute inset-0 grid place-items-center bg-white/60">
+      <div className={`absolute inset-0 bg-gradient-to-br opacity-10 ${accent.reelSurface}`} />
+      <span className="font-display absolute -bottom-3 left-5 text-[clamp(3rem,9vw,7rem)] font-extrabold tracking-tight text-[#10121C]/8">
+        {milestone.year}
+      </span>
+      {milestone.linkUrl ? (
+        <Icon className={`relative size-12 sm:size-16 ${accent.text}`} strokeWidth={1.4} aria-hidden />
+      ) : (
+        <img src={BRAND_LOGO_FULL_URL} alt="" className="relative size-20 rounded-full shadow-lg sm:size-28" />
+      )}
+    </div>
+  )
+
+  const frame = 'relative block aspect-video w-full overflow-hidden rounded-3xl bg-white/70 shadow-lg shadow-slate-900/10 ring-1 ring-white'
+  if (!milestone.linkUrl) return <div className={frame} aria-hidden>{artwork}</div>
 
   return (
-    <div
-      className={`relative flex min-h-32 w-full flex-col items-start justify-end overflow-hidden bg-gradient-to-br p-6 text-white ${style.reelSurface}`}
+    <a
+      href={milestone.linkUrl}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={`${milestone.linkLabel || 'Open'} ? ${milestone.title}`}
+      className={`group pressable ${frame}`}
     >
-      <p className="font-display text-5xl font-extrabold tracking-tight text-white/25 sm:text-6xl">
-        {milestone.year}
-      </p>
-      <p className="mt-1 text-xs font-bold tracking-[0.12em] text-white/90 uppercase">
-        Chinthai Bala Journey
-      </p>
-    </div>
+      {artwork}
+      <span className="absolute right-4 bottom-4 grid size-12 place-items-center rounded-full bg-white text-[#10121C] shadow-lg group-hover:bg-[#7C3AED] group-hover:text-white">
+        <Play className="ml-0.5 size-5" fill="currentColor" aria-hidden />
+      </span>
+    </a>
   )
 }
 
 function TimelineEntry({
   milestone,
-  onLeft,
+  index,
   last,
 }: {
   milestone: CreatorMilestone
-  onLeft: boolean
+  index: number
   last: boolean
 }) {
   const ref = useRef<HTMLLIElement>(null)
   const reduceMotion = useReducedMotion()
   const { scrollYProgress } = useScroll({
     target: ref,
-    offset: ['start 60%', 'end 60%'],
+    offset: ['start 55%', 'end 55%'],
   })
-  const markerOpacity = useTransform(scrollYProgress, [0, 0.06], [0, 1])
+  const markerScale = useTransform(scrollYProgress, [0, 0.15], [0.65, 1])
+  const accent = ACCENT_MAP[milestone.accent]
+  const reverse = index % 2 !== 0
+  const Platform = milestone.linkUrl?.includes('youtube') ? Youtube : Instagram
 
   return (
     <li
+      id={`chapter-${index}`}
       ref={ref}
-      className="relative grid grid-cols-[2rem_minmax(0,1fr)] gap-x-2 pb-14 last:pb-0 sm:gap-x-5 lg:grid-cols-[1fr_4rem_1fr]"
+      className="relative grid scroll-mt-6 grid-cols-[1.25rem_minmax(0,1fr)] gap-x-4 gap-y-5 pb-14 last:pb-0 sm:gap-x-6 sm:pb-20 lg:grid-cols-[minmax(0,1fr)_3rem_minmax(0,1fr)] lg:items-start lg:gap-x-10"
     >
-      {/* Each segment spans the distance to the next marker, including the gap. */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-y-0 left-4 flex -translate-x-1/2 justify-center lg:left-1/2"
-      >
+      <div aria-hidden className="absolute top-5 left-2.5 h-full w-0.5 -translate-x-1/2 lg:left-1/2">
         {!last && (
-          <div className="h-full w-0.5 bg-[#10121C]/12">
+          <div className="h-full w-0.5 bg-[#10121C]/10">
             <motion.div
-              className="h-full origin-top bg-gradient-to-b from-[#7C3AED] to-[#38BDF8]"
+              className="h-full origin-top bg-gradient-brand"
               style={{ scaleY: reduceMotion ? 1 : scrollYProgress }}
             />
           </div>
         )}
-        <span className="absolute top-0 grid h-5 w-5 -translate-y-1/2 place-items-center rounded-full bg-white shadow-sm ring-1 ring-[#7C3AED]/30">
-          <motion.span
-            className="h-3 w-3 rounded-full bg-[#7C3AED] ring-4 ring-[#7C3AED]/15"
-            style={{ opacity: reduceMotion ? 1 : markerOpacity }}
-          />
-        </span>
+        <motion.span
+          className={`absolute -top-2 left-1/2 size-4 -translate-x-1/2 rounded-full ring-4 ring-white ${accent.solidBg}`}
+          style={{ scale: reduceMotion ? 1 : markerScale }}
+        />
       </div>
 
-      <p
-        className={`font-display col-start-2 row-start-1 mb-3 -mt-3 text-lg font-extrabold text-[#5B21B6] lg:mb-0 lg:-mt-5 lg:text-3xl ${
-          onLeft ? 'lg:col-start-3' : 'lg:col-start-1 lg:text-right'
-        }`}
-      >
-        {milestone.year}
-      </p>
-
       <motion.article
-        initial={reduceMotion ? false : { opacity: 0.75, y: 16 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 'some' }}
-        transition={{ duration: reduceMotion ? 0 : 0.38, ease: [0.23, 1, 0.32, 1] }}
-        className={`glass glass-refract col-start-2 row-start-2 overflow-hidden rounded-3xl shadow-lg lg:row-start-1 lg:-mt-6 ${
-          onLeft ? 'lg:col-start-1' : 'lg:col-start-3'
-        }`}
+        initial={reduceMotion ? false : { opacity: 0.55, transform: 'translateY(18px)' }}
+        whileInView={{ opacity: 1, transform: 'translateY(0)' }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.34, ease: [0.23, 1, 0.32, 1] }}
+        className={`col-start-2 row-start-1 min-w-0 [overflow-wrap:anywhere] ${reverse ? 'lg:col-start-3' : 'lg:col-start-1'}`}
       >
-        <MilestoneMedia milestone={milestone} />
-        <div className="p-5 sm:p-7">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="font-editorial text-4xl leading-10 text-[#5B21B6] sm:text-5xl sm:leading-10">{milestone.year}</span>
           {milestone.verificationNote && (
             <StatusPill label="Pending confirmation" tone="amber" />
           )}
-          <h3 className="font-display text-xl font-extrabold text-[#10121C] sm:text-2xl">
-            {milestone.title}
-          </h3>
-          <p className="mt-2 text-sm font-semibold text-[#334155]">{milestone.summary}</p>
-          <p className="mt-3 text-sm leading-relaxed text-[#475569]">{milestone.details}</p>
-
-          {milestone.verificationNote && (
-            <p className="mt-3.5 rounded-2xl border border-amber-500/30 bg-amber-50/85 px-3.5 py-2.5 text-xs font-medium text-amber-950">
-              {milestone.verificationNote}
-            </p>
-          )}
-          {milestone.linkUrl && (
-            <a
-              href={milestone.linkUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="pressable mt-5 inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#10121C] px-4 py-2 text-xs font-bold text-white hover:bg-[#231942]"
-            >
-              {milestone.linkUrl.includes('youtube') ? (
-                <Youtube className="h-3.5 w-3.5 text-[#FF7849]" aria-hidden="true" />
-              ) : (
-                <Instagram className="h-3.5 w-3.5 text-[#16D9A0]" aria-hidden="true" />
-              )}
-              <span>{milestone.linkLabel || 'View link'}</span>
-              <ArrowUpRight className="h-3.5 w-3.5 opacity-80" aria-hidden="true" />
-            </a>
-          )}
         </div>
+        <h3 className="font-display mt-3 text-2xl leading-tight font-extrabold text-balance text-[#10121C] sm:text-3xl">
+          {milestone.title}
+        </h3>
+        <p className="mt-3 text-base font-semibold text-[#334155]">{milestone.summary}</p>
+        <p className="mt-2 text-sm leading-relaxed text-[#475569] sm:text-base">{milestone.details}</p>
+        {milestone.verificationNote && (
+          <p className="mt-3 text-sm leading-relaxed text-amber-900">{milestone.verificationNote}</p>
+        )}
+        {milestone.linkUrl && (
+          <a
+            href={milestone.linkUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="glass-pill pressable btn-glass-hover mt-4 inline-flex min-h-11 max-w-full items-center gap-2 rounded-full px-4 py-2 text-sm font-bold text-[#5B21B6]"
+          >
+            <Platform className="size-5 shrink-0" aria-hidden />
+            <span>{milestone.linkLabel || 'View link'}</span>
+            <ArrowUpRight className="size-4 shrink-0" aria-hidden />
+          </a>
+        )}
       </motion.article>
+
+      <motion.div
+        initial={reduceMotion ? false : { opacity: 0.6, transform: 'translateY(22px) scale(0.97)' }}
+        whileInView={{ opacity: 1, transform: 'translateY(0) scale(1)' }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
+        className={`col-start-2 row-start-2 min-w-0 lg:row-start-1 ${reverse ? 'lg:col-start-1' : 'lg:col-start-3'}`}
+      >
+        <MilestoneMedia key={milestone.thumbnailUrl} milestone={milestone} />
+      </motion.div>
     </li>
+  )
+}
+
+function JourneyTimeline({ milestones }: { milestones: CreatorMilestone[] }) {
+  const years = new Map<string, number>()
+  milestones.forEach(({ year }, index) => {
+    if (/^\d{4}$/.test(year) && !years.has(year)) years.set(year, index)
+  })
+
+  return (
+    <section id="timeline" className="max-w-6xl scroll-mt-4">
+      <RevealBlock className="mb-10 sm:mb-14">
+        <SectionHeading
+          eyebrow="Our timeline"
+          title={<>Every chapter that <span className="font-editorial text-[#5B21B6]">shaped</span> us.</>}
+        />
+        {years.size > 1 && (
+          <nav aria-label="Jump to year" className="flex flex-wrap gap-2">
+            {Array.from(years, ([year, index]) => (
+              <a key={year} href={`#chapter-${index}`}
+                className="glass-pill pressable btn-glass-hover inline-flex min-h-11 items-center rounded-full px-4 text-sm font-bold text-[#5B21B6]">
+                {year}
+              </a>
+            ))}
+          </nav>
+        )}
+      </RevealBlock>
+      {milestones.length ? (
+        <ol aria-label="Journey chapters">
+          {milestones.map((milestone, index) => (
+            <TimelineEntry key={milestone.id} milestone={milestone} index={index} last={index === milestones.length - 1} />
+          ))}
+        </ol>
+      ) : (
+        <p className="text-sm text-[#475569]">No milestones have been published yet.</p>
+      )}
+    </section>
   )
 }
 
@@ -294,99 +332,59 @@ export function AboutPage() {
 
   return (
     <div className="overflow-x-clip">
-      {/* HERO */}
-      <section className="mx-auto max-w-6xl px-4 pt-26 pb-12 sm:px-6 sm:pt-32 sm:pb-16">
-        <div className="grid items-center gap-9 lg:grid-cols-12">
+      <section className="about-intro max-w-6xl">
+        <div className="glass relative isolate overflow-hidden rounded-[1.75rem] text-[#10121C] md:grid md:grid-cols-[1.2fr_1fr] md:rounded-[2rem]">
+          <div className="relative aspect-[5/4] overflow-hidden md:col-start-2 md:row-start-1 md:aspect-auto">
+            <motion.img
+              src={profile.portraitUrl ?? '/images/chinthai-portrait.webp'}
+              alt={profile.name}
+              width={720}
+              height={900}
+              fetchPriority="high"
+              initial={reduceMotion ? false : { scale: 1.04 }}
+              animate={{ scale: 1 }}
+              transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
+              className="absolute inset-0 h-full w-full object-cover object-[50%_22%]"
+            />
+            <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white to-transparent md:hidden" />
+          </div>
+
           <motion.div
-            initial={reduceMotion ? false : { opacity: 0.92, transform: 'translateY(12px)' }}
+            initial={reduceMotion ? false : { opacity: 0.75, transform: 'translateY(10px)' }}
             animate={{ opacity: 1, transform: 'translateY(0)' }}
-            transition={{ duration: 0.38, ease: [0.23, 1, 0.32, 1] }}
-            className="lg:col-span-7"
+            transition={{ duration: 0.34, ease: [0.23, 1, 0.32, 1] }}
+            className="relative px-5 pt-3 pb-6 sm:px-8 sm:pb-8 md:col-start-1 md:row-start-1 md:self-center md:py-12 lg:p-14"
           >
-            <div className="mb-3 flex flex-wrap items-center gap-2">
-              <span className="glass-subtle inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[11px] font-bold tracking-[0.1em] text-[#10121C] uppercase">
-                <span className="bg-gradient-brand h-2 w-2 rounded-full" aria-hidden="true" />
-                Our Journey
-              </span>
-            </div>
-
-            <h1 className="font-display text-[clamp(2rem,7.2vw,4.4rem)] font-extrabold text-[#10121C]">
-              One Identity.{' '}
-              <span className="text-gradient-brand">Many Talents.</span>{' '}
-              One Team.
-            </h1>
-
-            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#475569] sm:text-lg">
-              What began as the journey of a nursing student has grown into a creative community built on passion, learning, storytelling and teamwork. Behind Chinthai Bala is a team that supports our ideas and brings our vision to life.
+            <h1 className="font-display text-gradient-brand w-fit font-extrabold tracking-tight text-balance">{profile.name}</h1>
+            <p className="mt-2 text-xs leading-relaxed font-bold text-[#5B21B6] sm:text-sm">{profile.roles}</p>
+            <p className="mt-3 max-w-lg text-sm leading-relaxed text-[#475569] sm:text-base lg:text-lg">
+              Chinthai’s journey began in nursing school. Today, the team creates study guides, vlogs and short films.
             </p>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-7">
               <a
                 href="#timeline"
-                className="bg-gradient-cta pressable inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-[#7C3AED]/18"
+                className="bg-gradient-cta pressable inline-flex min-h-12 items-center gap-2 rounded-full px-5 text-sm font-bold text-white shadow-md shadow-[#7C3AED]/20"
               >
-                <span>Explore Timeline</span>
-                <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                Explore timeline
+                <ArrowDown className="size-4" aria-hidden />
               </a>
               <a
                 href={profile.instagramUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="glass-pill pressable btn-glass-hover inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-[#10121C]"
+                aria-label={`Instagram ${profile.handle}`}
+                className="glass-pill pressable btn-glass-hover inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-full text-sm font-semibold text-[#10121C] sm:px-5"
               >
-                <Instagram className="h-4 w-4 text-[#7C3AED]" aria-hidden="true" />
-                <span>{profile.handle}</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                <Instagram className="size-5 text-[#7C3AED]" aria-hidden />
+                <span className="hidden sm:inline">{profile.handle}</span>
               </a>
             </div>
           </motion.div>
-
-          <div className="lg:col-span-5">
-            <div className="relative mx-auto max-w-[17rem] sm:max-w-[20rem] lg:max-w-[24rem]">
-              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-3xl bg-[#10121C] shadow-xl ring-1 ring-white/25">
-                <img
-                  src={profile.portraitUrl ?? '/images/chinthai-portrait.webp'}
-                  alt={`${profile.name} — ${profile.roles}`}
-                  width={720}
-                  height={900}
-                  fetchPriority="high"
-                  decoding="async"
-                  className="h-full w-full object-cover object-[50%_18%]"
-                />
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
-      {/* TIMELINE */}
-      <section id="timeline" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-12 sm:px-6 sm:py-20">
-        <RevealBlock>
-          <SectionHeading
-            eyebrow="Timeline"
-            title={
-              <>
-                Every chapter that <span className="font-editorial font-normal">shaped</span> us.
-              </>
-            }
-          />
-        </RevealBlock>
-
-        {profile.milestones.length > 0 ? (
-          <ol aria-label="Journey chapters" className="pt-6">
-            {profile.milestones.map((milestone, index) => (
-              <TimelineEntry
-                key={milestone.id}
-                milestone={milestone}
-                onLeft={index % 2 === 0}
-                last={index === profile.milestones.length - 1}
-              />
-            ))}
-          </ol>
-        ) : (
-          <p className="text-sm text-[#475569]">No milestones have been published yet.</p>
-        )}
-      </section>
+      <JourneyTimeline milestones={profile.milestones} />
 
       {/* TEAM SECTION */}
       <section className="my-12 bg-[#10121C] py-14 text-white sm:my-16 sm:py-20">

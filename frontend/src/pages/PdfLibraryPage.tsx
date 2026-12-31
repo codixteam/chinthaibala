@@ -212,7 +212,7 @@ export function PdfLibraryPage() {
             </button>
           </GlassCard>
         ) : view === 'list' ? (
-          <div className="glass divide-y divide-[#10121C]/8 overflow-hidden rounded-3xl">
+          <div className="result-list glass divide-y divide-[#10121C]/8 overflow-hidden rounded-3xl">
             {filtered.map((item) => {
               const style = ACCENT_MAP[item.accent]
               return (
@@ -263,7 +263,7 @@ export function PdfLibraryPage() {
             })}
           </div>
         ) : (
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="result-list grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {filtered.map((item) => {
               const style = ACCENT_MAP[item.accent]
               return (

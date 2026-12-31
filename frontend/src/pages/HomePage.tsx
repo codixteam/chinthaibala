@@ -628,20 +628,13 @@ export function HomePage() {
       {/* D. Featured Reels & Vlogs */}
       <section className="my-12 bg-[#10121C] py-14 text-white sm:my-16 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <RevealBlock>
-            <SectionHeading
-              dark
-              eyebrow="Reels & Vlogs"
-              title="Featured videos"
-              description="Verified YouTube uploads and published reels. Video embeds load only when you choose to play."
-              action={
-                <Link to="/reels" className="inline-flex items-center gap-2 text-sm font-bold text-white">
-                  All Reels &amp; Vlogs <ArrowUpRight className="h-4 w-4 text-[#16D9A0]" aria-hidden="true" />
-                </Link>
-              }
-            />
-          </RevealBlock>
-          <MediaGallery items={media} featured />
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">Reels & Videos</h2>
+            <Link to="/reels" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#46e8b6]">
+              View all videos <ArrowUpRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
+          <MediaGallery items={media} />
         </div>
       </section>
 

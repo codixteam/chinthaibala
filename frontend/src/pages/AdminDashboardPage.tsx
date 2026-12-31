@@ -781,7 +781,7 @@ export function AdminDashboardPage() {
                         <button
                           type="button"
                           onClick={() => setTab(item.key)}
-                          className={`pressable flex min-h-[42px] w-full items-center justify-between rounded-xl px-3 py-2 text-left text-[13px] font-semibold transition-all ${
+                          className={`pressable flex min-h-[42px] w-full items-center justify-between rounded-xl px-3 py-2 text-left text-[13px] font-semibold ${
                             active
                               ? 'bg-gradient-to-r from-[#7C3AED] to-[#5B21B6] text-white shadow-lg shadow-[#7C3AED]/25 ring-1 ring-white/15'
                               : 'text-slate-300 hover:bg-white/7 hover:text-white'
@@ -1151,7 +1151,7 @@ export function AdminDashboardPage() {
                 {uploadPct !== null && (
                   <div className="space-y-1">
                     <div className="h-2 overflow-hidden rounded-full bg-slate-200">
-                      <div className="h-full bg-[#16D9A0] transition-all duration-150" style={{ width: `${uploadPct}%` }} />
+                      <div className="h-full origin-left bg-[#16D9A0] motion-safe:transition-transform duration-150" style={{ transform: `scaleX(${uploadPct / 100})` }} />
                     </div>
                     <p className="text-right text-[11px] font-bold text-[#065F46]">{uploadPct}%</p>
                   </div>

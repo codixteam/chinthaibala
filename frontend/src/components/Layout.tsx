@@ -100,7 +100,7 @@ export function Layout({ children }: { children: ReactNode }) {
           className={isAdmin ? undefined : 'public-page'}
           data-route={isAdmin ? undefined : pathname}
           key={pathname}
-          initial={reduceMotion ? false : { opacity: 0.94, transform: 'translateY(8px)' }}
+          initial={reduceMotion ? false : { opacity: 0.8, transform: 'translateY(12px)' }}
           animate={{ opacity: 1, transform: 'translateY(0)' }}
           transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
         >

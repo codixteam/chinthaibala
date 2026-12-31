@@ -154,7 +154,7 @@ export function ImportantQuestionsPage() {
         </div>
 
         {loading ? (
-          <div className="space-y-4">
+          <div className="result-list space-y-4">
             {[1, 2, 3].map((n) => (
               <div key={n} className="glass h-24 animate-pulse rounded-3xl" />
             ))}

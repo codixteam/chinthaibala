@@ -1,237 +1,221 @@
-import { ArrowUpRight, ChevronLeft, ChevronRight, Instagram, Play, Youtube } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+﻿import { ArrowUpRight, ChevronLeft, ChevronRight, Instagram, Play, Youtube } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { extractInstagramReelCode } from '../data/siteData'
 import type { ReelItem } from '../types'
-import { ACCENT_MAP } from './accentStyles'
-import { GlassModal, StatusPill } from './GlassUI'
+import { GlassModal } from './GlassUI'
 
-function Thumbnail({ item, fit = false }: { item: ReelItem; fit?: boolean }) {
+function Artwork({ item }: { item: ReelItem }) {
   const [failed, setFailed] = useState(false)
-  if (!item.thumbnailUrl || failed) {
-    return (
-      <div className={`grid h-full place-items-center bg-gradient-to-br text-white ${ACCENT_MAP[item.accent].reelSurface}`}>
-        {item.platform === 'youtube' ? <Youtube /> : <Instagram />}
-      </div>
-    )
-  }
+  const thumbnail = failed ? null : item.thumbnailUrl
   return (
-    <img src={item.thumbnailUrl} alt="" loading="lazy" onError={() => setFailed(true)}
-      className={`h-full w-full ${fit ? "object-contain" : "object-cover"}`} />
+    <img
+      src={thumbnail || '/images/chinthai-portrait.webp'}
+      onError={() => setFailed(true)}
+      alt=""
+      className={`absolute inset-0 h-full w-full object-cover ${thumbnail ? '' : 'object-[50%_30%]'}`}
+    />
   )
 }
 
-function AutoScrollRow({
-  title,
-  items,
-  featured,
-  pausedExternally,
-  onSelect,
-}: {
-  title: string
-  items: ReelItem[]
-  featured: boolean
-  pausedExternally: boolean
-  onSelect: (item: ReelItem) => void
-}) {
-  const rowRef = useRef<HTMLDivElement>(null)
-  const [paused, setPaused] = useState(false)
+function Format({ item }: { item: ReelItem }) {
+  const Icon = item.platform === 'youtube' ? Youtube : Instagram
+  return (
+    <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
+      <Icon className={`size-4 ${item.platform === 'youtube' ? 'text-[#ff655a]' : 'text-[#fa91cf]'}`} aria-hidden />
+      {item.format === 'vlog' ? 'YouTube' : item.format === 'short' ? 'Short' : 'Reel'}
+    </span>
+  )
+}
 
-  const stepBy = (dir: 1 | -1) => {
-    const el = rowRef.current
-    if (!el) return
-    const card = el.querySelector<HTMLElement>('[data-media-card]')
-    const delta = (card?.offsetWidth ?? 320) + 20
-    const maxScroll = el.scrollWidth - el.clientWidth
-    if (maxScroll <= 4) return
-    if (dir === 1 && el.scrollLeft >= maxScroll - 8) {
-      el.scrollTo({ left: 0, behavior: 'smooth' })
-    } else if (dir === -1 && el.scrollLeft <= 8) {
-      el.scrollTo({ left: maxScroll, behavior: 'smooth' })
-    } else {
-      el.scrollBy({ left: dir * delta, behavior: 'smooth' })
-    }
+function Spotlight({ items, onPlay }: { items: ReelItem[]; onPlay: (item: ReelItem) => void }) {
+  const [activeId, setActiveId] = useState(items[0].id)
+  const touchStart = useRef<{ x: number; y: number } | null>(null)
+  const index = Math.max(0, items.findIndex(item => item.id === activeId))
+  const active = items[index]
+  const queue = Array.from({ length: Math.min(3, items.length - 1) }, (_, offset) =>
+    items[(index + offset + 1) % items.length],
+  )
+
+  function step(direction: number) {
+    setActiveId(items[(index + direction + items.length) % items.length].id)
   }
 
-  useEffect(() => {
-    if (paused || pausedExternally || items.length <= 1) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const id = window.setInterval(() => stepBy(1), 3200)
-    return () => window.clearInterval(id)
-  }, [paused, pausedExternally, items.length])
-
   return (
-    <section
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
-      onTouchStart={() => setPaused(true)}
-      onTouchEnd={() => setPaused(false)}
-    >
-      <div className="mb-4 flex items-center justify-between gap-3">
-        {title ? (
-          <h2 className="font-display text-2xl font-extrabold tracking-tight text-[#10121C]">{title}</h2>
-        ) : (
-          <span className={`text-[11px] font-bold tracking-[0.12em] uppercase ${featured ? 'text-[#16D9A0]' : 'text-[#5B21B6]'}`}>
-            Auto-scrolling rail
-          </span>
-        )}
-        {items.length > 1 && (
-          <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={() => stepBy(-1)}
-              aria-label="Scroll previous"
-              className={`pressable inline-flex h-10 w-10 items-center justify-center rounded-full ${
-                featured
-                  ? 'border border-white/15 bg-white/10 text-white hover:bg-white/20'
-                  : 'glass-pill text-[#10121C] hover:bg-white'
-              }`}
-            >
-              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => stepBy(1)}
-              aria-label="Scroll next"
-              className={`pressable inline-flex h-10 w-10 items-center justify-center rounded-full ${
-                featured
-                  ? 'border border-white/15 bg-white/10 text-white hover:bg-white/20'
-                  : 'glass-pill text-[#10121C] hover:bg-white'
-              }`}
-            >
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </div>
-        )}
-      </div>
-
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-7">
       <div
-        ref={rowRef}
-        className="scroll-x-clean flex snap-x snap-mandatory gap-4 pb-2 sm:gap-5"
+        className="relative isolate flex min-h-[320px] flex-col justify-end overflow-hidden rounded-[1.75rem] bg-[#222537] p-5 sm:min-h-[390px] sm:p-9"
+        onTouchStart={event => {
+          const touch = event.touches[0]
+          touchStart.current = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null
+        }}
+        onTouchEnd={event => {
+          const start = touchStart.current
+          touchStart.current = null
+          if (!start || event.touches.length || items.length < 2) return
+          const touch = event.changedTouches[0]
+          const dx = touch.clientX - start.x
+          const dy = touch.clientY - start.y
+          if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1)
+        }}
       >
-        {items.map((item) => {
-          const isVlog = item.format === 'vlog'
-          return (
-            <button
-              key={item.id}
-              data-media-card=""
-              type="button"
-              onClick={() => onSelect(item)}
-              className={`interactive-card pressable group flex shrink-0 snap-start flex-row items-stretch overflow-hidden rounded-2xl bg-white text-left text-[#10121C] shadow-sm ring-1 ring-black/6 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-500 sm:rounded-3xl ${
-                isVlog
-                  ? 'w-[86vw] sm:w-[27rem] lg:w-[29rem]'
-                  : 'w-[80vw] sm:w-[22rem] lg:w-[24rem]'
-              }`}
-            >
-              <div className={`relative shrink-0 overflow-hidden bg-[#10121C] ${
-                isVlog ? 'w-32 sm:w-44 md:w-48' : 'w-28 sm:w-32'
-              }`}>
-                <div className={`h-full w-full ${isVlog ? 'aspect-video' : 'aspect-[4/5]'}`}>
-                  <Thumbnail item={item} fit={false} />
-                </div>
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-                <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-xs">
-                  {item.platform === 'youtube' ? <Youtube className="h-3 w-3 text-[#FF7849]" /> : <Instagram className="h-3 w-3 text-[#16D9A0]" />}
-                  <span className="hidden sm:inline">{item.platform === 'youtube' ? 'YouTube' : 'Instagram'}</span>
-                </span>
-                <span className="absolute inset-0 m-auto grid h-9 w-9 place-items-center rounded-full bg-white/95 text-[#10121C] shadow-md transition-transform duration-200 group-hover:scale-110 sm:h-10 sm:w-10">
-                  <Play className="ml-0.5 h-3.5 w-3.5 sm:h-4 sm:w-4" fill="currentColor" aria-hidden="true" />
-                </span>
+        <div key={active.id} className="feature-art absolute inset-0">
+          <Artwork item={active} />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-t from-[#080a13] via-[#080a13]/45 to-black/10" />
+        <div className="relative">
+          <div aria-live="polite">
+            <div key={active.id} className="content-enter">
+              <div className="flex items-center gap-3 text-white">
+                <Format item={active} />
+                <span className="text-xs font-bold tracking-wider text-[#44edbd] uppercase">{active.category}</span>
               </div>
-              <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 p-3.5 sm:p-4.5">
-                <div>
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] font-bold tracking-wide uppercase">
-                    <span className="text-[#5B21B6]">{item.category}</span>
-                    {item.publishedDateLabel && <span className="text-[#64748B]">• {item.publishedDateLabel}</span>}
-                  </div>
-                  <h3 className="font-display mt-1 line-clamp-2 text-[14.5px] leading-snug font-extrabold tracking-tight sm:text-base">
-                    {item.title}
-                  </h3>
-                  {(featured || isVlog) && item.caption && (
-                    <p className="mt-1 line-clamp-2 text-[11.5px] leading-relaxed text-[#475569] sm:text-xs">
-                      {item.caption}
-                    </p>
-                  )}
-                </div>
-                <div className="mt-auto flex items-center justify-between gap-2 pt-1.5 text-[11px] font-semibold text-[#475569]">
-                  <span className="truncate">{item.durationLabel}</span>
-                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#10121C]/6 text-[#5B21B6] transition-colors group-hover:bg-[#7C3AED] group-hover:text-white">
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </span>
-                </div>
-              </div>
+              <h2 className="font-display mt-3 max-w-xl text-2xl leading-tight font-bold tracking-tight text-balance sm:text-4xl">
+                {active.title}
+              </h2>
+            </div>
+          </div>
+          <div className="mt-6 flex items-center justify-between gap-2">
+            <button type="button" onClick={() => onPlay(active)}
+              className="pressable inline-flex min-h-12 items-center gap-2 rounded-full bg-[#46e8b6] px-5 text-sm font-bold text-[#10121c] hover:bg-[#85f8d4]">
+              <Play className="size-4" fill="currentColor" aria-hidden /> Watch now
             </button>
-          )
-        })}
+            {items.length > 1 && (
+              <div className="flex gap-2">
+                {[-1, 1].map(direction => {
+                  const Icon = direction === -1 ? ChevronLeft : ChevronRight
+                  return (
+                    <button key={direction} type="button" aria-label={direction === -1 ? 'Previous feature' : 'Next feature'}
+                      onClick={() => step(direction)}
+                      className="pressable grid size-11 place-items-center rounded-full border border-white/25 bg-white/10 backdrop-blur-md hover:bg-white/25">
+                      <Icon className="size-5" aria-hidden />
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        </div>
       </div>
-    </section>
+      {queue.length > 0 && (
+        <div className="flex flex-col justify-center gap-3">
+          <h3 className="mb-1 text-lg font-bold">Up next</h3>
+          <div className="snap-rail flex gap-3 lg:flex-col lg:overflow-visible">
+            {queue.map(item => (
+              <button key={item.id} type="button" onClick={() => onPlay(item)}
+                className="group pressable flex w-[85%] shrink-0 snap-start items-center gap-3 rounded-2xl bg-white/6 p-3 text-left hover:bg-white/12 sm:w-[48%] lg:w-full">
+                <span className="relative aspect-[4/3] w-[30%] max-w-28 shrink-0 overflow-hidden rounded-xl bg-slate-800">
+                  <Artwork item={item} />
+                  <span className="absolute inset-0 grid place-items-center bg-black/20">
+                    <Play className="size-5 drop-shadow-md" fill="currentColor" aria-hidden />
+                  </span>
+                </span>
+                <span className="min-w-0">
+                  <span className="text-white/70"><Format item={item} /></span>
+                  <span className="mt-1 line-clamp-2 text-sm leading-snug font-semibold group-hover:text-[#46e8b6]">{item.title}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
   )
 }
 
-export function MediaGallery({ items, featured = false }: { items: ReelItem[]; featured?: boolean }) {
+function VideoCard({ item, onPlay }: { item: ReelItem; onPlay: () => void }) {
+  return (
+    <button type="button" onClick={onPlay}
+      className="group pressable interactive-card overflow-hidden rounded-3xl bg-white text-left shadow-sm ring-1 ring-black/5 hover:shadow-lg">
+      <span className="relative block aspect-video overflow-hidden bg-[#222537] text-white">
+        <span className="absolute inset-0 motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105">
+          <Artwork item={item} />
+        </span>
+        <span className="absolute top-3 left-3 rounded-full bg-black/65 px-3 py-1.5 backdrop-blur-md">
+          <Format item={item} />
+        </span>
+        <span className="absolute right-3 bottom-3 grid size-11 place-items-center rounded-full bg-white text-[#10121c] group-hover:bg-[#46e8b6]">
+          <Play className="ml-0.5 size-4" fill="currentColor" aria-hidden />
+        </span>
+      </span>
+      <span className="block p-5">
+        <span className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+          <span className="text-[#6d28d9]">{item.category}</span>
+          {item.publishedDateLabel && <span>· {item.publishedDateLabel}</span>}
+        </span>
+        <span className="mt-2 block text-lg leading-snug font-bold tracking-tight text-[#10121c]">{item.title}</span>
+      </span>
+    </button>
+  )
+}
+
+export function MediaGallery({ items, library = false }: {
+  items: ReelItem[]
+  library?: boolean
+}) {
   const [selected, setSelected] = useState<ReelItem | null>(null)
   const [playing, setPlaying] = useState(false)
   const instagram = selected && extractInstagramReelCode(selected.url)
   const embed = selected?.youtubeId
     ? `https://www.youtube-nocookie.com/embed/${selected.youtubeId}?rel=0`
     : instagram ? `https://www.instagram.com/reel/${instagram}/embed/` : null
-  const groups = featured ? [{ title: '', items }] : [
-    { title: 'Reels & Shorts', items: items.filter(item => item.format !== 'vlog') },
-    { title: 'YouTube Vlogs & Videos', items: items.filter(item => item.format === 'vlog') },
-  ]
+  const index = items.findIndex(item => item.id === selected?.id)
+
+  function select(item: ReelItem | null) {
+    setPlaying(false)
+    setSelected(item)
+  }
 
   return (
-    <div className="space-y-12">
-      {groups.map((group) => group.items.length > 0 && (
-        <AutoScrollRow
-          key={group.title || 'featured'}
-          title={group.title}
-          items={group.items}
-          featured={featured}
-          pausedExternally={Boolean(selected)}
-          onSelect={(item) => { setPlaying(false); setSelected(item) }}
-        />
-      ))}
-      <GlassModal open={Boolean(selected)} title={selected?.title ?? 'Video Preview'} onClose={() => {
-        setPlaying(false)
-        setSelected(null)
-      }}>
+    <>
+      {!library && items.length > 0 && <Spotlight items={items} onPlay={select} />}
+      {library && (
+        <div className="result-list grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map(item => <VideoCard key={item.id} item={item} onPlay={() => select(item)} />)}
+        </div>
+      )}
+      <GlassModal open={Boolean(selected)} title={selected?.title ?? 'Video'} onClose={() => select(null)}>
         {selected && (
           <div className="space-y-4">
-            <div className="flex flex-wrap gap-2">
-              <StatusPill label={selected.platform === 'youtube' ? 'YouTube' : 'Instagram'} tone="violet" />
-              <StatusPill label={selected.category} />
-              {selected.publishedDateLabel && <StatusPill label={selected.publishedDateLabel} tone="mint" />}
-            </div>
-            <div className={`relative mx-auto overflow-hidden rounded-2xl bg-[#10121C] ${selected.format === 'vlog' ? 'aspect-video' : 'aspect-[9/16] max-w-xs'}`}>
+            <div key={selected.id} className={`content-enter relative mx-auto overflow-hidden rounded-2xl bg-[#10121c] ${selected.format === 'vlog' ? 'aspect-video' : 'aspect-[9/16] w-full max-w-[min(19rem,29dvh)]'}`}>
               {playing && embed ? (
                 <iframe title={selected.title} src={embed} className="h-full w-full"
                   allow="encrypted-media; picture-in-picture" allowFullScreen />
               ) : (
                 <>
-                  <Thumbnail item={selected} fit />
-                  {embed && (
-                    <button type="button" onClick={() => setPlaying(true)}
-                      className="absolute inset-0 flex items-center justify-center bg-black/30">
-                      <span className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold">
-                        <Play className="h-4 w-4" fill="currentColor" />
-                        {selected.youtubeId ? 'Load Video Player' : 'Load Instagram Reel'}
-                      </span>
-                    </button>
-                  )}
+                  <Artwork key={selected.id} item={selected} />
+                  <div className="absolute inset-0 grid place-items-center bg-black/30">
+                    {embed && (
+                      <button type="button" onClick={() => setPlaying(true)}
+                        className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold">
+                        <Play className="size-4" fill="currentColor" aria-hidden /> Load player
+                      </button>
+                    )}
+                  </div>
                 </>
               )}
             </div>
-            <p className="text-sm leading-relaxed text-[#475569]">{selected.caption}</p>
-            <a href={selected.url} target="_blank" rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-[#10121C] px-5 py-3 text-sm font-bold text-white">
-              {selected.platform === 'youtube' ? 'Watch on YouTube' : 'Watch on Instagram'}
-              <ArrowUpRight className="h-4 w-4" />
-            </a>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <a href={selected.url} target="_blank" rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-[#10121c] px-4 py-3 text-sm font-bold text-white">
+                Watch on {selected.platform === 'youtube' ? 'YouTube' : 'Instagram'}
+                <ArrowUpRight className="size-4" aria-hidden />
+              </a>
+              {items.length > 1 && index >= 0 && (
+                <div className="flex items-center gap-2 text-sm font-semibold">
+                  <button type="button" aria-label="Previous video" disabled={index === 0}
+                    className="pressable grid size-11 place-items-center rounded-full bg-white disabled:opacity-40"
+                    onClick={() => select(items[index - 1])}><ChevronLeft aria-hidden /></button>
+                  {index + 1} / {items.length}
+                  <button type="button" aria-label="Next video" disabled={index === items.length - 1}
+                    className="pressable grid size-11 place-items-center rounded-full bg-white disabled:opacity-40"
+                    onClick={() => select(items[index + 1])}><ChevronRight aria-hidden /></button>
+                </div>
+              )}
+            </div>
+            {selected.caption && <p className="text-sm leading-relaxed text-slate-600">{selected.caption}</p>}
           </div>
         )}
       </GlassModal>
-    </div>
+    </>
   )
 }

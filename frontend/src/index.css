@@ -821,7 +821,14 @@ dialog::backdrop {
 .public-page[data-route='/'] > div > section:first-child > .grid > div:nth-child(2) { order: 1; min-width: 0; }
 .public-page[data-route='/'] h1 { font-size: clamp(2.75rem,5.35vw,4.875rem); line-height: 1.04; }
 .public-page[data-route='/'] > div > section:first-child > .grid > div:nth-child(2) > div { width: 100%; max-width: 256px; }
-.public-page[data-route='/about'] > div > section:first-child h1 { font-size: clamp(2rem,4.2vw,4rem); line-height: 1.12; }
+.public-page > div > .about-intro { padding-top: calc(92px + env(safe-area-inset-top)); }
+.public-page > div > .about-intro + #timeline { margin-top: 28px; }
+.about-intro h1 { font-size: clamp(2.125rem, 10vw, 3.5rem); line-height: 1.08; }
+@media (min-width: 768px) {
+  .public-page > div > .about-intro { padding-top: var(--hero-start); }
+  .public-page > div > .about-intro + #timeline { margin-top: var(--section-gap); }
+  .about-intro h1 { font-size: clamp(2.5rem, 5.1vw, 4.5rem); }
+}
 .public-page[data-route='/about'] > div > section:first-child > .grid > div { min-width: 0; }
 .public-page[data-route='/promotions'] > div > section:first-child > div { padding: 28px; }
 .public-page[data-route='/promotions'] > div > section:first-child h1 { font-size: clamp(2rem,4.1vw,3.75rem); line-height: 1.12; }
@@ -928,4 +935,87 @@ dialog::backdrop {
       0 20px 42px -20px rgba(16, 18, 28, 0.2),
       inset 0 1px 0 rgba(255, 255, 255, 1);
   }
+}
+
+/* Shared entrances for newly selected media and filtered results */
+@keyframes feature-enter {
+  from { opacity: 0.65; scale: 1.025; }
+  to { opacity: 1; scale: 1; }
+}
+
+@keyframes content-enter {
+  from { opacity: 0.5; translate: 0 10px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .feature-art { animation: feature-enter 250ms var(--ease-out); }
+  .content-enter,
+  .result-list > :nth-child(-n+6),
+  .studio [role="status"],
+  .studio [role="alert"] {
+    animation: content-enter 220ms var(--ease-out) backwards;
+  }
+
+  .result-list > :nth-child(3n+2) { animation-delay: 40ms; }
+  .result-list > :nth-child(3n+3) { animation-delay: 80ms; }
+
+  .pressable svg.lucide-arrow-up-right {
+    transition: translate 180ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .pressable:hover svg.lucide-arrow-up-right { translate: 2px -2px; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pressable, .interactive-card, .nav-popover, .site-header *,
+  .hero-morph-a, .hero-morph-b, .text-hero-gradient {
+    transition: none !important;
+    animation: none !important;
+  }
+  .pressable:active { transform: none; }
+}
+
+@media (pointer: coarse), (max-width: 767px) {
+  /* The radial gradients already fade at the edges. Avoid full-screen blur during scroll. */
+  .aurora-running .ambient-orb {
+    animation: none;
+    filter: none;
+    transform: none;
+  }
+  .aurora-running .hero-liquid-blob {
+    animation: none;
+    filter: none;
+  }
+  @media (prefers-reduced-transparency: no-preference) {
+    .glass, .glass-strong, .glass-subtle, .glass-pill, .glass-dark {
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+  }
+  .public-page .chip, .site-footer li a, .studio .pressable { min-height: 44px; }
+  .public-page [aria-label="View layout"] button { width: 44px; height: 44px; }
+  .public-page input, .public-page select, .public-page textarea,
+  .studio input, .studio select, .studio textarea { font-size: 16px; }
+  .public-page .result-list, .studio { overflow-wrap: anywhere; }
+  .site-footer > div { padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
+  .ambient-canvas + button { bottom: max(1rem, env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 639px) {
+  .public-page .result-list > div > div { min-width: 0; }
+  .public-page .result-list > div > div:last-child { flex-wrap: wrap; }
+  .public-page .result-list > div > div:first-child > div { min-width: 0; }
+  .public-page .result-list > div > div:first-child > span { flex-shrink: 0; }
+  .public-page .result-list > div > div a { max-width: 100%; }
+  .public-page[data-route="/"] h1 { font-size: clamp(2rem, 10vw, 2.75rem); }
+  .public-page .snap-rail { scroll-snap-type: x proximity; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .site-header { padding-inline: max(12px, env(safe-area-inset-left), env(safe-area-inset-right)); }
+  .public-page, .site-footer { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+  .site-header + main .public-page > div > section:first-child { padding-top: 88px; }
+  #mobile-nav-drawer nav { padding-right: max(1.25rem, env(safe-area-inset-right)); }
 }

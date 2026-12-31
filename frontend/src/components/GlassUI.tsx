@@ -139,10 +139,10 @@ export function RevealBlock({ children, delay = 0, className = '' }: RevealBlock
   const reduceMotion = useReducedMotion()
   return (
     <motion.div
-      initial={reduceMotion ? false : { opacity: 0.92, transform: 'translateY(14px)' }}
+      initial={reduceMotion ? false : { opacity: 0.65, transform: 'translateY(18px)' }}
       whileInView={{ opacity: 1, transform: 'translateY(0)' }}
       viewport={{ once: true, amount: 'some' }}
-      transition={{ duration: 0.34, delay, ease: [0.23, 1, 0.32, 1] }}
+      transition={{ duration: 0.3, delay: Math.min(delay, 0.12), ease: [0.23, 1, 0.32, 1] }}
       className={`reveal-block ${className}`}
     >
       {children}
